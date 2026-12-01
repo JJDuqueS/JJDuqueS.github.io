@@ -16,6 +16,13 @@ const langOf = (page: string) => (page.startsWith('es/') ? 'es' : 'en');
 const urlOf = (page: string) => `https://jjduques.github.io/${page.replace(/index\.html$/, '')}`;
 const out = (path: string) => new URL(`../out/${path}`, import.meta.url);
 const read = (page: string) => readFileSync(out(page), 'utf8');
+// Every JSON-LD block on a page, parsed, with its @graph nodes flattened.
+const jsonLdNodes = (html: string) =>
+	[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((match) => {
+		const data = JSON.parse(match[1]);
+		expect(data['@context']).toBe('https://schema.org');
+		return data['@graph'] as Record<string, unknown>[];
+	});
 
 describe.each(pages)('exported page %s', (page) => {
 	const html = read(page);
@@ -77,6 +84,19 @@ describe.each(pages)('exported page %s', (page) => {
 	it('never publishes a phone number', () => {
 		expect(html).not.toMatch(/\+57|315\s?626/);
 	});
+
+	it('describes the site and its author as structured data', () => {
+		const nodes = jsonLdNodes(html);
+		const website = nodes.find((node) => node['@type'] === 'WebSite');
+		const author = nodes.find((node) => node['@type'] === 'Person');
+		expect(website?.['@id']).toBe('https://jjduques.github.io/#website');
+		expect(website?.author).toEqual({ '@id': 'https://jjduques.github.io/#person' });
+		expect(author?.['@id']).toBe('https://jjduques.github.io/#person');
+		expect(author?.name).toBe('Juan Duque');
+		expect(author?.sameAs).toContain('https://www.linkedin.com/in/jduques/');
+		expect(author?.knowsAbout).toContain('Python');
+		expect(JSON.stringify(author)).not.toMatch(/mailto:|@gmail|\+57|Azure/);
+	});
 });
 
 describe('exported site', () => {
@@ -85,6 +105,21 @@ describe('exported site', () => {
 			const titles = group.map((page) => read(page).match(/<title>([^<]+)<\/title>/)?.[1]);
 			expect(new Set(titles).size).toBe(group.length);
 		}
+	});
+
+	it('marks each home page as the profile of its author', () => {
+		for (const [page, url, lang] of [
+			['index.html', 'https://jjduques.github.io/', 'en'],
+			['es/index.html', 'https://jjduques.github.io/es/', 'es'],
+		]) {
+			const profile = jsonLdNodes(read(page)).find((node) => node['@type'] === 'ProfilePage');
+			expect(profile, page).toMatchObject({
+				url,
+				inLanguage: lang,
+				mainEntity: { '@id': 'https://jjduques.github.io/#person' },
+			});
+		}
+		expect(jsonLdNodes(read('about/index.html')).some((node) => node['@type'] === 'ProfilePage')).toBe(false);
 	});
 
 	it('draws a 1200x630 PNG preview image in each language', () => {

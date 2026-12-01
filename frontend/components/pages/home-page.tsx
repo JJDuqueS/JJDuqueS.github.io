@@ -9,6 +9,7 @@ import { dictionaries, type Lang } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/metadata';
 import { hasPortrait, hasResume, person, portraitPath, resumePath } from '@/lib/site';
 import { stackIcon } from '@/lib/stack-icons';
+import { JsonLd, profilePageGraph } from '@/lib/structured-data';
 
 export const homeMetadata = (lang: Lang) =>
 	pageMetadata({ lang, description: dictionaries[lang].home.description, path: '/' });
@@ -21,6 +22,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
 	return (
 		<>
+			<JsonLd data={profilePageGraph(lang)} />
 			<div className="mx-auto max-w-6xl px-5 pt-16 sm:px-8 md:pt-24">
 				<header className="grid items-end gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
 					<div>

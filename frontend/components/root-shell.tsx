@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { display, sans } from '@/lib/fonts';
 import { dictionaries, type Lang } from '@/lib/i18n';
 import { SITE_URL } from '@/lib/site';
+import { JsonLd, siteGraph } from '@/lib/structured-data';
 
 // Each language has its own root layout (app/(en) and app/(es)), so every page is served
 // with the right <html lang>. Both render this shell.
@@ -34,6 +35,7 @@ export function RootShell({ lang, children }: { lang: Lang; children: React.Reac
 				<LanguagePreference lang={lang} />
 				<main id="main">{children}</main>
 				<SiteFooter lang={lang} />
+				<JsonLd data={siteGraph(lang)} />
 			</body>
 		</html>
 	);

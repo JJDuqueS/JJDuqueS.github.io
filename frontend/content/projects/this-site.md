@@ -26,3 +26,7 @@ A portfolio can describe what an engineer knows, but it rarely shows it. I wante
 ## Solution
 
 The pages are built with Next.js and React, exported as static files and published to GitHub Pages, and only after the checks in CI pass. The home page draws the real path of each visit, timed by the browser. A small FastAPI service for the contact form runs on a laptop at home, published with Tailscale Funnel so no ports are open on my network, and n8n emails me each message. The laptop never compiles anything. The site is also in Spanish, written rather than machine-translated. [The About page](/about/) covers the trade-offs.
+
+## Search and accessibility
+
+Every page has its own title, description and canonical URL, links to its other-language version with hreflang, and a 1200×630 preview image drawn at build time in each language for LinkedIn and other link previews. The build also generates sitemap.xml and robots.txt, and structured data (JSON-LD) that describes the site and its author as a WebSite, a Person and a ProfilePage. The fonts load locally with metric-matched fallbacks, so text never jumps while they arrive. On mobile, Lighthouse scores 100 for accessibility, best practices and SEO, 92 to 95 for performance, with zero layout shift. Each page has a skip link, a single main heading and the right language tag, and animations respect reduced-motion settings. Tests in CI check the canonical, hreflang, preview tags, sitemap and structured data of every exported page.
